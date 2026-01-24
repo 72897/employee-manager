@@ -1,0 +1,32 @@
+Given an array of stock values, you must:
+
+Print "Out of Stock" if value = 0
+
+Print "Restock Immediately" if value is between 1 and 5
+
+Ignore all other values
+
+JavaScript Solution (MERN Friendly)
+const stockLevels = [15, 3, 0, 22, 8, 1];
+
+for (let i = 0; i < stockLevels.length; i++) {
+
+  if (stockLevels[i] === 0) {
+    console.log("Out of Stock");
+  } 
+  else if (stockLevels[i] >= 1 && stockLevels[i] <= 5) {
+    console.log("Restock Immediately");
+  }
+
+}
+
+Output
+Restock Immediately
+Out of Stock
+Restock Immediately
+
+Loop iterates through each stock value
+If stock equals zero → item is unavailable
+If stock is low (1–5) → urgent restock required
+Higher stock values are ignored as instructed
+Higher stock values are ignored as instructed
