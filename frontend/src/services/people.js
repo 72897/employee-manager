@@ -34,3 +34,7 @@ export function median(numbers) {
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
+
+/** An empty limit means no limit. The inputs give texts, so "0" is a real limit and "" is not. */
+export const inRange = (value, { min = "", max = "" }) =>
+  (min === "" || value >= Number(min)) && (max === "" || value <= Number(max));

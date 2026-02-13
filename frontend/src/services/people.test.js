@@ -28,3 +28,10 @@ test("median", () => {
   expect(rules.median([100, 9, 20])).toBe(20);
   expect(rules.median([100, 10, 20, 30])).toBe(25);
 });
+
+test("salary range", () => {
+  expect(rules.inRange(500, { min: "", max: "" })).toBe(true);
+  expect(rules.inRange(500, { min: "500", max: "500" })).toBe(true);
+  expect(rules.inRange(500, { min: "501", max: "" })).toBe(false);
+  expect(rules.inRange(500, { min: "", max: "0" })).toBe(false);
+});
