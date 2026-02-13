@@ -3,7 +3,7 @@ import API from "../services/api";
 import toast from "react-hot-toast";
 import EditEmployeeModal from "./EditEmployeeModal";
 import { downloadCsv } from "../services/csv";
-import { tenure } from "../services/people";
+import { inRange, tenure } from "../services/people";
 import { FaEdit, FaTrash, FaUndo } from "react-icons/fa";
 
 const PAGE_SIZE = 10;
@@ -26,6 +26,7 @@ export default function EmployeeTable() {
   const [status, setStatus] = useState("active");
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
+  const [range, setRange] = useState({ min: "", max: "" });
   const [sort, setSort] = useState({ key: "name", direction: 1 });
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -80,6 +81,7 @@ export default function EmployeeTable() {
   const term = search.trim().toLowerCase();
   const visible = employees
     .filter((emp) => !department || emp.department === department)
+    .filter((emp) => inRange(emp.salary, range))
     .filter((emp) =>
       [emp.name, emp.email, emp.department, emp.position].some((v) => String(v ?? "").toLowerCase().includes(term))
     )
@@ -130,6 +132,18 @@ export default function EmployeeTable() {
           <option value="">All departments</option>
           {departments.map((name) => <option key={name}>{name}</option>)}
         </select>
+        {[["min", "Lowest salary"], ["max", "Highest salary"]].map(([key, label]) => (
+          <input
+            key={key}
+            type="number"
+            min="0"
+            value={range[key]}
+            onChange={(e) => { setRange({ ...range, [key]: e.target.value }); setPage(1); }}
+            placeholder={label}
+            aria-label={label}
+            className="input w-40!"
+          />
+        ))}
         <select
           value={status}
           onChange={(e) => changeStatus(e.target.value)}
