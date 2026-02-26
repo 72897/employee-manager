@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
 import toast from "react-hot-toast";
+import { anniversaries } from "../services/people";
 
 const rupees = (value) => `₹${Math.round(value).toLocaleString("en-IN")}`;
 
@@ -29,6 +30,7 @@ export default function Analytics() {
     }, {})
   ).sort((a, b) => b[1].count - a[1].count);
 
+  const soon = anniversaries(employees);
   const cards = [
     ["Active employees", employees.length],
     ["Total salaries", rupees(payroll)],
@@ -63,6 +65,18 @@ export default function Analytics() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="bg-slate-900 text-white p-6 rounded-xl space-y-3">
+        <h2 className="text-xl font-bold">Work anniversaries</h2>
+        {soon.length === 0 && <p className="text-gray-400">Nobody in the next 30 days.</p>}
+        <ul className="space-y-1">
+          {soon.map(({ person, date, years }) => (
+            <li key={person._id}>
+              {person.name}: {years} {years === 1 ? "year" : "years"} on {date.toLocaleDateString("en-IN")}
+            </li>
+          ))}
+        </ul>
       </div>
 
     </div>

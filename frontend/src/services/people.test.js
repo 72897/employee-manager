@@ -1,0 +1,24 @@
+import { expect, test } from "vitest";
+import * as rules from "./people";
+
+const date = (year, month, day) => new Date(year, month - 1, day);
+
+test("time with the company", () => {
+  const now = date(2026, 3, 15);
+  expect(rules.tenure(date(2024, 1, 15), now)).toBe("2 y 2 m");
+  expect(rules.tenure(date(2025, 3, 15), now)).toBe("1 y");
+  expect(rules.tenure(date(2026, 2, 16), now)).toBe("New");
+  expect(rules.tenure(date(2026, 4, 1), now)).toBe("Starts soon");
+  expect(rules.tenure(undefined, now)).toBe("-");
+});
+
+test("anniversaries of the next 30 days, also after New Year", () => {
+  const people = [
+    { name: "Asha", joinedOn: date(2020, 1, 5) },
+    { name: "Ravi", joinedOn: date(2021, 12, 20) },
+    { name: "Mina", joinedOn: date(2022, 6, 1) },
+    { name: "Omar", joinedOn: date(2025, 12, 25) },
+  ];
+  const found = rules.anniversaries(people, date(2025, 12, 20));
+  expect(found.map(({ person, years, left }) => [person.name, years, left])).toEqual([["Ravi", 4, 0], ["Asha", 6, 16]]);
+});

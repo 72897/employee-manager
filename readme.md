@@ -16,9 +16,11 @@ Small companies keep their staff list in a spreadsheet. Copies go around by emai
 ## Features
 
 - Add and edit employees with position, department, salary and joining date
+- Time with the company for everybody
 - Employees who leave become inactive and can be restored
 - Search, filters, sorting and pages
 - Head count and average salary by department
+- Work anniversaries of the next 30 days
 - CSV export
 - Checks for email, salary and duplicate addresses
 

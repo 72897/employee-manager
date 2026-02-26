@@ -3,6 +3,7 @@ import API from "../services/api";
 import toast from "react-hot-toast";
 import EditEmployeeModal from "./EditEmployeeModal";
 import { downloadCsv } from "../services/csv";
+import { tenure } from "../services/people";
 import { FaEdit, FaTrash, FaUndo } from "react-icons/fa";
 
 const PAGE_SIZE = 10;
@@ -168,7 +169,10 @@ export default function EmployeeTable() {
                 <td>{emp.department}</td>
                 <td>{emp.position || "-"}</td>
                 <td>₹{emp.salary.toLocaleString("en-IN")}</td>
-                <td>{formatDate(emp.joinedOn)}</td>
+                <td>
+                  {formatDate(emp.joinedOn)}
+                  <span className="block text-sm text-gray-400">{tenure(emp.joinedOn)}</span>
+                </td>
 
                 <td>
                   <div className="flex gap-4">

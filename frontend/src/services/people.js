@@ -1,0 +1,28 @@
+/** Whole months between two dates. The days are compared too: 31 Jan to 28 Feb is not a full month. */
+export function monthsBetween(from, to = new Date()) {
+  const [a, b] = [new Date(from), new Date(to)];
+  return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (b.getDate() < a.getDate() ? 1 : 0);
+}
+
+export function tenure(joinedOn, now = new Date()) {
+  if (!joinedOn) return "-";
+  const months = monthsBetween(joinedOn, now);
+  if (months < 0) return "Starts soon";
+  if (months === 0) return "New";
+  return [[Math.floor(months / 12), "y"], [months % 12, "m"]].filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`).join(" ");
+}
+
+/** People who complete another year within the next days, the closest first. */
+export function anniversaries(employees, now = new Date(), days = 30) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return employees
+    .filter((person) => person.joinedOn)
+    .map((person) => {
+      const joined = new Date(person.joinedOn);
+      const date = new Date(today.getFullYear(), joined.getMonth(), joined.getDate());
+      if (date < today) date.setFullYear(date.getFullYear() + 1);
+      return { person, date, years: date.getFullYear() - joined.getFullYear(), left: Math.round((date - today) / 86_400_000) };
+    })
+    .filter(({ years, left }) => years > 0 && left <= days)
+    .sort((a, b) => a.left - b.left);
+}
