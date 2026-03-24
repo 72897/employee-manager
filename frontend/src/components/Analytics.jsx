@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
 import toast from "react-hot-toast";
-import { anniversaries } from "../services/people";
+import { anniversaries, median } from "../services/people";
 
 const rupees = (value) => `₹${Math.round(value).toLocaleString("en-IN")}`;
 
@@ -35,6 +35,8 @@ export default function Analytics() {
     ["Active employees", employees.length],
     ["Total salaries", rupees(payroll)],
     ["Average salary", rupees(payroll / employees.length)],
+    ["Median salary", rupees(median(employees.map((e) => e.salary)))],
+    ["Highest salary", rupees(Math.max(...employees.map((e) => e.salary)))],
   ];
 
   return (

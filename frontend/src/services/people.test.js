@@ -22,3 +22,9 @@ test("anniversaries of the next 30 days, also after New Year", () => {
   const found = rules.anniversaries(people, date(2025, 12, 20));
   expect(found.map(({ person, years, left }) => [person.name, years, left])).toEqual([["Ravi", 4, 0], ["Asha", 6, 16]]);
 });
+
+test("median", () => {
+  expect(rules.median([])).toBe(0);
+  expect(rules.median([100, 9, 20])).toBe(20);
+  expect(rules.median([100, 10, 20, 30])).toBe(25);
+});
