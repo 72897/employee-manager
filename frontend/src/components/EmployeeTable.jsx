@@ -99,6 +99,15 @@ export default function EmployeeTable() {
       visible.map((emp) => COLUMNS.map(({ key }) => (key === "joinedOn" ? formatDate(emp[key]) : emp[key])))
     );
 
+  const copyEmails = async () => {
+    try {
+      await navigator.clipboard.writeText(visible.map((emp) => emp.email).join(", "));
+      toast.success(`${visible.length} email ${visible.length === 1 ? "address" : "addresses"} copied`);
+    } catch {
+      toast.error("Your browser did not allow copying");
+    }
+  };
+
   return (
 
     <div className="bg-slate-900 p-6 rounded-xl">
@@ -132,6 +141,9 @@ export default function EmployeeTable() {
         </select>
         <button onClick={exportCsv} disabled={visible.length === 0} className="btn-secondary disabled:opacity-50">
           Export CSV
+        </button>
+        <button onClick={copyEmails} disabled={visible.length === 0} className="btn-secondary disabled:opacity-50">
+          Copy emails
         </button>
       </div>
 

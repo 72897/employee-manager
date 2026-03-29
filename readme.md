@@ -22,6 +22,7 @@ Small companies keep their staff list in a spreadsheet. Copies go around by emai
 - Head count and average salary by department
 - Work anniversaries of the next 30 days
 - CSV export
+- Copy the email addresses of a department with one click
 - Checks for email, salary and duplicate addresses
 
 ## Built with
