@@ -24,3 +24,9 @@ test("employees with mistakes are reported with their row", () => {
   expect(problems).toEqual(["Row 3: the email is not valid", "Row 4: name or department is empty", "Row 5: the salary is not a number"]);
   expect(readEmployees("Name\nAsha").problems[0]).toContain("email, department, salary");
 });
+
+test("an email that comes twice is reported", () => {
+  const { people, problems } = readEmployees("Name,Email,Dept,Salary\nAsha,a@example.com,IT,1\nAsha R,A@example.com,IT,2");
+  expect(people).toHaveLength(1);
+  expect(problems).toEqual(["Row 3: A@example.com is already in this file"]);
+});

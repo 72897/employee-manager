@@ -52,6 +52,7 @@ export function readEmployees(text) {
     const salary = Number(person.salary.replace(/[₹,\s]/g, ""));
     if (!person.name || !person.department) problems.push(`Row ${i + 2}: name or department is empty`);
     else if (!/^\S+@\S+\.\S+$/.test(person.email)) problems.push(`Row ${i + 2}: the email is not valid`);
+    else if (people.some((other) => other.email.toLowerCase() === person.email.toLowerCase())) problems.push(`Row ${i + 2}: ${person.email} is already in this file`);
     else if (!person.salary || !(salary >= 0)) problems.push(`Row ${i + 2}: the salary is not a number`);
     else people.push({ ...person, salary });
   });
