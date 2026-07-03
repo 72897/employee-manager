@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import API from "../services/api";
-import { readEmployees } from "../services/csv";
+import { downloadCsv, EXAMPLE, readEmployees } from "../services/csv";
 
 export default function ImportCsv({ refresh }) {
   const input = useRef(null);
@@ -37,6 +37,9 @@ export default function ImportCsv({ refresh }) {
       <input ref={input} type="file" accept=".csv,text/csv" onChange={load} hidden />
       <button className="btn-secondary disabled:opacity-50" disabled={busy} onClick={() => input.current.click()}>
         {busy ? "Adding..." : "Import CSV"}
+      </button>
+      <button className="block mt-1 text-sm underline" onClick={() => downloadCsv("employees-example.csv", EXAMPLE.headers, EXAMPLE.rows)}>
+        Example file
       </button>
       {problems.length > 0 && (
         <ul role="alert" className="mt-2 text-sm text-red-700">

@@ -58,3 +58,8 @@ export function readEmployees(text) {
   });
   return { people, problems };
 }
+
+export const EXAMPLE = {
+  headers: ["Name", "Email", "Department", "Position", "Salary"],
+  rows: [["Asha Rao", "asha@example.com", "Engineering", "Developer", 50000]],
+};

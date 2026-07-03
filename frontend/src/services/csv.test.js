@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseCsv, readEmployees, toCsv } from "./csv";
+import { EXAMPLE, parseCsv, readEmployees, toCsv } from "./csv";
 
 test("quotes cells and doubles inner quotes", () => {
   expect(toCsv(["Name", "Salary"], [['Asha "A" Rao, Pune', 5000]])).toBe('"Name","Salary"\r\n"Asha ""A"" Rao, Pune","5000"');
@@ -29,4 +29,10 @@ test("an email that comes twice is reported", () => {
   const { people, problems } = readEmployees("Name,Email,Dept,Salary\nAsha,a@example.com,IT,1\nAsha R,A@example.com,IT,2");
   expect(people).toHaveLength(1);
   expect(problems).toEqual(["Row 3: A@example.com is already in this file"]);
+});
+
+test("the example file can be imported", () => {
+  const { people, problems } = readEmployees(toCsv(EXAMPLE.headers, EXAMPLE.rows));
+  expect(problems).toEqual([]);
+  expect(people[0]).toEqual({ name: "Asha Rao", email: "asha@example.com", department: "Engineering", position: "Developer", salary: 50000 });
 });
