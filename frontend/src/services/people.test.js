@@ -35,3 +35,9 @@ test("salary range", () => {
   expect(rules.inRange(500, { min: "501", max: "" })).toBe(false);
   expect(rules.inRange(500, { min: "", max: "0" })).toBe(false);
 });
+
+test("new employees per year, with empty years", () => {
+  const people = [2024, 2026, 2024].map((year) => ({ joinedOn: date(year, 5, 5) }));
+  expect(rules.joinedByYear([...people, {}])).toEqual([[2024, 2], [2025, 0], [2026, 1]]);
+  expect(rules.joinedByYear([])).toEqual([]);
+});

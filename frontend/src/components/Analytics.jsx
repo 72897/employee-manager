@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
 import toast from "react-hot-toast";
-import { anniversaries, median } from "../services/people";
+import { anniversaries, joinedByYear, median } from "../services/people";
 
 const rupees = (value) => `₹${Math.round(value).toLocaleString("en-IN")}`;
 
@@ -31,6 +31,8 @@ export default function Analytics() {
   ).sort((a, b) => b[1].count - a[1].count);
 
   const soon = anniversaries(employees);
+  const years = joinedByYear(employees).slice(-10);
+  const most = Math.max(1, ...years.map(([, count]) => count));
   const cards = [
     ["Active employees", employees.length],
     ["Total salaries", rupees(payroll)],
@@ -67,6 +69,19 @@ export default function Analytics() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="bg-slate-900 text-white p-6 rounded-xl space-y-3">
+        <h2 className="text-xl font-bold">Joined per year</h2>
+        <ul className="flex items-end gap-3 h-40">
+          {years.map(([year, count]) => (
+            <li key={year} className="flex-1 h-full flex flex-col justify-end items-center text-sm">
+              <span>{count}</span>
+              <span className="w-full bg-blue-600 rounded-t" style={{ height: `${(count / most) * 70}%` }} />
+              <span>{year}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="bg-slate-900 text-white p-6 rounded-xl space-y-3">

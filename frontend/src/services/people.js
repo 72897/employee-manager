@@ -38,3 +38,11 @@ export function median(numbers) {
 /** An empty limit means no limit. The inputs give texts, so "0" is a real limit and "" is not. */
 export const inRange = (value, { min = "", max = "" }) =>
   (min === "" || value >= Number(min)) && (max === "" || value <= Number(max));
+
+/** [[2024, 3], [2025, 0], [2026, 5]]. Years without anybody new are kept, so the chart has no jumps. */
+export function joinedByYear(employees) {
+  const years = employees.filter((person) => person.joinedOn).map((person) => new Date(person.joinedOn).getFullYear());
+  if (years.length === 0) return [];
+  const first = Math.min(...years);
+  return Array.from({ length: Math.max(...years) - first + 1 }, (_, i) => [first + i, years.filter((year) => year === first + i).length]);
+}
