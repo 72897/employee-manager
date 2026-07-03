@@ -46,3 +46,5 @@ export function joinedByYear(employees) {
   const first = Math.min(...years);
   return Array.from({ length: Math.max(...years) - first + 1 }, (_, i) => [first + i, years.filter((year) => year === first + i).length]);
 }
+
+export const share = (part, total) => (total ? Math.round((part / total) * 100) : 0);

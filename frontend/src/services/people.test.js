@@ -41,3 +41,7 @@ test("new employees per year, with empty years", () => {
   expect(rules.joinedByYear([...people, {}])).toEqual([[2024, 2], [2025, 0], [2026, 1]]);
   expect(rules.joinedByYear([])).toEqual([]);
 });
+
+test("share in percent", () => {
+  expect([rules.share(1, 3), rules.share(5, 5), rules.share(0, 0)]).toEqual([33, 100, 0]);
+});

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
 import toast from "react-hot-toast";
-import { anniversaries, joinedByYear, median } from "../services/people";
+import { anniversaries, joinedByYear, median, share } from "../services/people";
 
 const rupees = (value) => `₹${Math.round(value).toLocaleString("en-IN")}`;
 
@@ -59,7 +59,7 @@ export default function Analytics() {
           <div key={name}>
             <div className="flex justify-between text-sm mb-1">
               <span>{name}</span>
-              <span>{count} · average {rupees(total / count)}</span>
+              <span>{count} · average {rupees(total / count)} · {share(total, payroll)}% of salaries</span>
             </div>
             <div className="h-2 bg-slate-800 rounded-sm">
               <div
