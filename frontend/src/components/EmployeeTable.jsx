@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import EditEmployeeModal from "./EditEmployeeModal";
 import { downloadCsv } from "../services/csv";
 import { inRange, tenure } from "../services/people";
+import { readSort, saveSort } from "../services/view";
 import { FaEdit, FaTrash, FaUndo } from "react-icons/fa";
 
 const PAGE_SIZE = 10;
@@ -27,7 +28,7 @@ export default function EmployeeTable() {
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
   const [range, setRange] = useState({ min: "", max: "" });
-  const [sort, setSort] = useState({ key: "name", direction: 1 });
+  const [sort, setSort] = useState(() => readSort(COLUMNS.map((column) => column.key)));
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
@@ -44,6 +45,8 @@ export default function EmployeeTable() {
   useEffect(() => {
     fetchEmployees();
   }, [fetchEmployees]);
+
+  useEffect(() => saveSort(sort), [sort]);
 
   const deleteEmployee = async ({ _id: id, name }) => {
     if (!window.confirm(`Remove ${name} from the active list?`)) return;
