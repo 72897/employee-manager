@@ -21,6 +21,8 @@ Small companies keep their staff list in a spreadsheet. Copies go around by emai
 - Search, filters, sorting and pages
 - Head count and average salary by department
 - Work anniversaries of the next 30 days
+- Salary filter, share of each department and new employees per year
+- Example file for the CSV import
 - CSV export, and import with a report of every row that has a mistake
 - Copy the email addresses of a department with one click
 - Checks for email, salary and duplicate addresses
