@@ -3,6 +3,7 @@ import Analytics from "./components/Analytics";
 import Sidebar from "./components/Sidebar";
 import EmployeeTable from "./components/EmployeeTable";
 import AddEmployeeModal from "./components/AddEmployeeModal";
+import ImportCsv from "./components/ImportCsv";
 import { Toaster } from "react-hot-toast";
 
 function App() {
@@ -26,12 +27,15 @@ function App() {
             {view === "analytics" ? "Analytics" : "Employee Dashboard"}
           </h1>
 
-          <button
-            onClick={() => setOpen(true)}
-            className="btn-primary"
-          >
-            + Add Employee
-          </button>
+          <div className="flex flex-wrap items-start gap-3">
+            <ImportCsv refresh={() => setVersion((v) => v + 1)} />
+            <button
+              onClick={() => setOpen(true)}
+              className="btn-primary"
+            >
+              + Add Employee
+            </button>
+          </div>
 
         </div>
 

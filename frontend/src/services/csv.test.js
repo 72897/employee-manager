@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { toCsv } from "./csv";
+import { parseCsv, readEmployees, toCsv } from "./csv";
 
 test("quotes cells and doubles inner quotes", () => {
   expect(toCsv(["Name", "Salary"], [['Asha "A" Rao, Pune', 5000]])).toBe('"Name","Salary"\r\n"Asha ""A"" Rao, Pune","5000"');
@@ -11,4 +11,16 @@ test("text that looks like a formula is made harmless, numbers are kept", () => 
 
 test("missing values become empty cells", () => {
   expect(toCsv(["a", "b"], [[undefined, null]])).toBe('"a","b"\r\n"",""');
+});
+
+test("reads back what it wrote", () => {
+  const rows = [["a,b", 'say "hi"'], ["two\nlines", "x"]];
+  expect(parseCsv(`\ufeff${toCsv(["One", "Two"], rows)}\r\n`)).toEqual([["One", "Two"], ...rows]);
+});
+
+test("employees with mistakes are reported with their row", () => {
+  const { people, problems } = readEmployees('Name,Email,Dept,Salary\nAsha,asha@example.com,IT,"₹50,000"\nRavi,ravi,IT,1\n,x@example.com,IT,1\nMina,mina@example.com,HR,lots');
+  expect(people).toEqual([{ name: "Asha", email: "asha@example.com", department: "IT", salary: 50000 }]);
+  expect(problems).toEqual(["Row 3: the email is not valid", "Row 4: name or department is empty", "Row 5: the salary is not a number"]);
+  expect(readEmployees("Name\nAsha").problems[0]).toContain("email, department, salary");
 });
