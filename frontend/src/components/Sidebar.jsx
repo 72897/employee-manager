@@ -12,14 +12,14 @@ export default function Sidebar({ view, onChange }) {
     <motion.div
       initial={{ x: -100 }}
       animate={{ x: 0 }}
-      className="h-screen w-60 bg-slate-950 p-5 fixed left-0 top-0"
+      className="md:h-screen md:w-60 bg-slate-950 p-5 md:fixed left-0 top-0"
     >
 
-      <h2 className="text-white text-2xl font-bold mb-10">
+      <h2 className="text-white text-2xl font-bold mb-3 md:mb-10">
         Admin Panel
       </h2>
 
-      <div className="space-y-4">
+      <div className="flex gap-2 md:block md:space-y-4">
 
         {items.map((item) => (
           <button

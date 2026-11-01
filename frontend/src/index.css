@@ -1,19 +1,40 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 .input {
-  @apply w-full p-2 rounded bg-slate-800 text-white outline-none border border-gray-700;
+  @apply w-full p-2 rounded-sm bg-slate-800 text-white outline-hidden border border-gray-700;
+}
+
+.employee-table th,
+.employee-table td {
+  @apply py-2 pr-4;
 }
 
 .btn-primary {
-  @apply bg-blue-600 px-4 py-2 rounded text-white hover:bg-blue-700;
+  @apply bg-blue-600 px-4 py-2 rounded-sm text-white hover:bg-blue-700;
 }
 
 .btn-secondary {
-  @apply bg-gray-600 px-4 py-2 rounded text-white hover:bg-gray-700;
+  @apply bg-gray-600 px-4 py-2 rounded-sm text-white hover:bg-gray-700;
 }
 
 .sidebar-item {
-  @apply flex items-center gap-3 text-gray-300 cursor-pointer p-2 rounded hover:bg-slate-800 transition;
+  @apply flex items-center gap-3 text-gray-300 cursor-pointer p-2 rounded-sm hover:bg-slate-800 transition;
 }

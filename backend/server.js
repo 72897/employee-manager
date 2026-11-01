@@ -11,6 +11,11 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+// Express 5 leaves req.body undefined when a request has no body
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 app.use("/api/employees", require("./routes/employeeRoutes"));
 

@@ -13,14 +13,14 @@ function App() {
   const [version, setVersion] = useState(0);
 
   return (
-    <div className="flex">
+    <div className="md:flex">
 
       <Sidebar view={view} onChange={setView} />
       <Toaster />
 
-      <div className="ml-60 p-8 w-full">
+      <div className="md:ml-60 p-4 md:p-8 w-full min-w-0">
 
-        <div className="flex justify-between mb-6">
+        <div className="flex flex-wrap gap-3 justify-between mb-6">
 
           <h1 className="text-slate-900 text-3xl font-bold">
             {view === "analytics" ? "Analytics" : "Employee Dashboard"}

@@ -55,9 +55,9 @@ export default function Analytics() {
               <span>{name}</span>
               <span>{count} · average {rupees(total / count)}</span>
             </div>
-            <div className="h-2 bg-slate-800 rounded">
+            <div className="h-2 bg-slate-800 rounded-sm">
               <div
-                className="h-2 bg-blue-600 rounded"
+                className="h-2 bg-blue-600 rounded-sm"
                 style={{ width: `${(count / employees.length) * 100}%` }}
               />
             </div>

@@ -34,12 +34,33 @@ exports.getActiveEmployees = async (req, res) => {
 };
 
 
+exports.getInactiveEmployees = async (req, res) => {
+  const employees = await Employee.find({ status: "INACTIVE" });
+  res.json(employees);
+};
+
+
+exports.restoreEmployee = async (req, res) => {
+  const employee = await Employee.findByIdAndUpdate(
+    req.params.id,
+    { status: "ACTIVE" },
+    { returnDocument: "after" }
+  );
+
+  if (!employee) {
+    return res.status(404).json({ message: "Employee not found" });
+  }
+
+  res.json(employee);
+};
+
+
 exports.updateEmployee = async (req, res) => {
   try {
     const updated = await Employee.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!updated) {
@@ -63,7 +84,7 @@ exports.deleteEmployee = async (req, res) => {
   const employee = await Employee.findByIdAndUpdate(
     req.params.id,
     { status: "INACTIVE" },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!employee) {

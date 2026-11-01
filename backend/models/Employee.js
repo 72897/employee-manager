@@ -9,7 +9,21 @@ const employeeSchema = new mongoose.Schema({
   email: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    trim: true,
+    lowercase: true,
+    match: [/^\S+@\S+\.\S+$/, "Email is not valid"]
+  },
+
+  position: {
+    type: String,
+    trim: true,
+    default: ""
+  },
+
+  joinedOn: {
+    type: Date,
+    default: Date.now
   },
 
   department: {
@@ -19,7 +33,8 @@ const employeeSchema = new mongoose.Schema({
 
   salary: {
     type: Number,
-    required: true
+    required: true,
+    min: [0, "Salary cannot be negative"]
   },
 
   status: {

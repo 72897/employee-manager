@@ -8,6 +8,7 @@ export default function EditEmployeeModal({ close, employee, refresh }) {
   const [form, setForm] = useState({
     name: employee.name,
     department: employee.department,
+    position: employee.position || "",
     salary: employee.salary
   });
 
@@ -39,7 +40,7 @@ export default function EditEmployeeModal({ close, employee, refresh }) {
         initial={{ scale: 0.8 }}
         animate={{ scale: 1 }}
         onSubmit={updateHandler}
-        className="bg-slate-900 p-6 rounded-xl w-96 space-y-3"
+        className="bg-slate-900 p-6 rounded-xl w-96 max-w-[92vw] space-y-3"
       >
 
         <h2 className="text-white text-xl font-bold">
@@ -58,6 +59,14 @@ export default function EditEmployeeModal({ close, employee, refresh }) {
           name="department"
           required
           value={form.department}
+          onChange={handleChange}
+          className="input"
+        />
+
+        <input
+          name="position"
+          placeholder="Position (optional)"
+          value={form.position}
           onChange={handleChange}
           className="input"
         />

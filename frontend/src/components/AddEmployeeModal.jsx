@@ -9,7 +9,9 @@ export default function AddEmployeeModal({ close, refresh }) {
     name: "",
     email: "",
     department: "",
-    salary: ""
+    position: "",
+    salary: "",
+    joinedOn: new Date().toLocaleDateString("en-CA")
   });
 
   const handleChange = (e) => {
@@ -39,7 +41,7 @@ export default function AddEmployeeModal({ close, refresh }) {
       <motion.form
         initial={{scale:0.8}}
         animate={{scale:1}}
-        className="bg-slate-900 p-6 rounded-xl w-96 space-y-3"
+        className="bg-slate-900 p-6 rounded-xl w-96 max-w-[92vw] space-y-3"
         onSubmit={submitHandler}
       >
 
@@ -50,6 +52,8 @@ export default function AddEmployeeModal({ close, refresh }) {
         <input className="input" name="name" placeholder="Name" required onChange={handleChange}/>
         <input className="input" name="email" type="email" placeholder="Email" required onChange={handleChange}/>
         <input className="input" name="department" placeholder="Department" required onChange={handleChange}/>
+        <input className="input" name="position" placeholder="Position (optional)" onChange={handleChange}/>
+        <input className="input" name="joinedOn" type="date" aria-label="Joined on" value={form.joinedOn} required onChange={handleChange}/>
         <input className="input" name="salary" type="number" min="0" placeholder="Salary" required onChange={handleChange}/>
 
         <div className="flex gap-2">

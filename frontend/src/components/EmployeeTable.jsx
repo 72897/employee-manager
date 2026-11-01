@@ -1,29 +1,47 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import API from "../services/api";
 import toast from "react-hot-toast";
 import EditEmployeeModal from "./EditEmployeeModal";
-import { FaEdit, FaTrash } from "react-icons/fa";
+import { downloadCsv } from "../services/csv";
+import { FaEdit, FaTrash, FaUndo } from "react-icons/fa";
+
+const PAGE_SIZE = 10;
+
+const COLUMNS = [
+  { key: "name", label: "Name" },
+  { key: "email", label: "Email" },
+  { key: "department", label: "Dept" },
+  { key: "position", label: "Position" },
+  { key: "salary", label: "Salary" },
+  { key: "joinedOn", label: "Joined" },
+];
+
+const formatDate = (value) => (value ? new Date(value).toLocaleDateString("en-IN") : "-");
 
 export default function EmployeeTable() {
 
   const [employees, setEmployees] = useState([]);
   const [editData, setEditData] = useState(null);
+  const [status, setStatus] = useState("active");
   const [search, setSearch] = useState("");
+  const [department, setDepartment] = useState("");
+  const [sort, setSort] = useState({ key: "name", direction: 1 });
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = useCallback(async () => {
     try {
-      const res = await API.get("/active");
+      const res = await API.get(`/${status}`);
       setEmployees(res.data);
     } catch {
       toast.error("Could not load employees");
     }
     setLoading(false);
-  };
+  }, [status]);
 
   useEffect(() => {
     fetchEmployees();
-  }, []);
+  }, [fetchEmployees]);
 
   const deleteEmployee = async ({ _id: id, name }) => {
     if (!window.confirm(`Remove ${name} from the active list?`)) return;
@@ -36,84 +54,172 @@ export default function EmployeeTable() {
     }
   };
 
+  const restoreEmployee = async ({ _id: id }) => {
+    try {
+      await API.put(`/${id}/restore`);
+      toast.success("Employee Restored");
+      fetchEmployees();
+    } catch {
+      toast.error("Could not restore employee");
+    }
+  };
+
+  const changeStatus = (next) => {
+    setStatus(next);
+    setEmployees([]);
+    setLoading(true);
+    setDepartment("");
+    setPage(1);
+  };
+
+  const changeSort = (key) =>
+    setSort((old) => ({ key, direction: old.key === key ? -old.direction : 1 }));
+
+  const departments = [...new Set(employees.map((emp) => emp.department))].sort();
   const term = search.trim().toLowerCase();
-  const visible = employees.filter((emp) =>
-    [emp.name, emp.email, emp.department].some((v) => String(v).toLowerCase().includes(term))
-  );
+  const visible = employees
+    .filter((emp) => !department || emp.department === department)
+    .filter((emp) =>
+      [emp.name, emp.email, emp.department, emp.position].some((v) => String(v ?? "").toLowerCase().includes(term))
+    )
+    .sort((a, b) => {
+      const [x, y] = [a[sort.key] ?? "", b[sort.key] ?? ""];
+      return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * sort.direction;
+    });
+
+  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const rows = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
+  const exportCsv = () =>
+    downloadCsv(
+      `employees-${status}.csv`,
+      COLUMNS.map((c) => c.label),
+      visible.map((emp) => COLUMNS.map(({ key }) => (key === "joinedOn" ? formatDate(emp[key]) : emp[key])))
+    );
 
   return (
 
     <div className="bg-slate-900 p-6 rounded-xl">
 
-      <input
-        type="search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search by name, email or department"
-        aria-label="Search employees"
-        className="input mb-4"
-      />
+      <div className="flex flex-wrap gap-3 mb-4">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+          placeholder="Search by name, email or department"
+          aria-label="Search employees"
+          className="input flex-1 min-w-60"
+        />
+        <select
+          value={department}
+          onChange={(e) => { setDepartment(e.target.value); setPage(1); }}
+          aria-label="Department"
+          className="input w-auto!"
+        >
+          <option value="">All departments</option>
+          {departments.map((name) => <option key={name}>{name}</option>)}
+        </select>
+        <select
+          value={status}
+          onChange={(e) => changeStatus(e.target.value)}
+          aria-label="Status"
+          className="input w-auto!"
+        >
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <button onClick={exportCsv} disabled={visible.length === 0} className="btn-secondary disabled:opacity-50">
+          Export CSV
+        </button>
+      </div>
 
-      <table className="w-full text-white text-left">
-        <thead>
-          <tr className="border-b border-gray-700">
-            <th>Name</th>
-            <th>Dept</th>
-            <th>Salary</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          {visible.length === 0 && (
-            <tr>
-              <td colSpan="5" className="py-6 text-center text-gray-400">
-                {loading ? "Loading..." : employees.length === 0 ? "No employees yet." : "No employees match your search."}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="employee-table w-full text-white text-left">
+          <thead>
+            <tr className="border-b border-gray-700">
+              {COLUMNS.map(({ key, label }) => (
+                <th key={key} aria-sort={sort.key === key ? (sort.direction === 1 ? "ascending" : "descending") : "none"}>
+                  <button onClick={() => changeSort(key)} className="font-bold cursor-pointer">
+                    {label} {sort.key === key && (sort.direction === 1 ? "▲" : "▼")}
+                  </button>
+                </th>
+              ))}
+              <th>Actions</th>
             </tr>
-          )}
+          </thead>
 
-          {visible.map(emp => (
+          <tbody>
 
-            <tr key={emp._id} className="border-b border-gray-800">
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={COLUMNS.length + 1} className="py-6 text-center text-gray-400">
+                  {loading ? "Loading..." : employees.length === 0 ? `No ${status} employees yet.` : "No employees match your search."}
+                </td>
+              </tr>
+            )}
 
-              <td>{emp.name}</td>
-              <td>{emp.department}</td>
-              <td>₹{emp.salary}</td>
+            {rows.map(emp => (
 
-              <td>
-                <span className="bg-green-600 px-2 py-1 rounded text-sm">
-                  ACTIVE
-                </span>
-              </td>
+              <tr key={emp._id} className="border-b border-gray-800">
 
-              <td className="flex gap-4 py-2">
+                <td>{emp.name}</td>
+                <td>{emp.email}</td>
+                <td>{emp.department}</td>
+                <td>{emp.position || "-"}</td>
+                <td>₹{emp.salary.toLocaleString("en-IN")}</td>
+                <td>{formatDate(emp.joinedOn)}</td>
 
-                <button
-                  onClick={() => setEditData(emp)}
-                  aria-label={`Edit ${emp.name}`}
-                  className="text-blue-400 hover:text-blue-600"
-                >
-                  <FaEdit />
-                </button>
+                <td>
+                  <div className="flex gap-4">
+                    {status === "inactive" ? (
+                      <button
+                        onClick={() => restoreEmployee(emp)}
+                        aria-label={`Restore ${emp.name}`}
+                        className="text-green-400 hover:text-green-600"
+                      >
+                        <FaUndo />
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => setEditData(emp)}
+                          aria-label={`Edit ${emp.name}`}
+                          className="text-blue-400 hover:text-blue-600"
+                        >
+                          <FaEdit />
+                        </button>
 
-                <button
-                  onClick={() => deleteEmployee(emp)}
-                  aria-label={`Remove ${emp.name}`}
-                  className="text-red-400 hover:text-red-600"
-                >
-                  <FaTrash />
-                </button>
+                        <button
+                          onClick={() => deleteEmployee(emp)}
+                          aria-label={`Remove ${emp.name}`}
+                          className="text-red-400 hover:text-red-600"
+                        >
+                          <FaTrash />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </td>
 
-              </td>
+              </tr>
+            ))}
 
-            </tr>
-          ))}
+          </tbody>
+        </table>
+      </div>
 
-        </tbody>
-      </table>
+      {pages > 1 && (
+        <div className="flex items-center justify-end gap-3 mt-4 text-white">
+          <button className="btn-secondary disabled:opacity-50" disabled={current === 1} onClick={() => setPage(current - 1)}>
+            Previous
+          </button>
+          <span>Page {current} of {pages}</span>
+          <button className="btn-secondary disabled:opacity-50" disabled={current === pages} onClick={() => setPage(current + 1)}>
+            Next
+          </button>
+        </div>
+      )}
 
       {editData &&
         <EditEmployeeModal

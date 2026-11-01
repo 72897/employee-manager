@@ -5,6 +5,8 @@ const {
   addEmployee,
   getEmployeeById,
   getActiveEmployees,
+  getInactiveEmployees,
+  restoreEmployee,
   updateEmployee,
   deleteEmployee
 } = require("../controllers/employeeController");
@@ -12,6 +14,10 @@ const {
 router.post("/", addEmployee);
 
 router.get("/active", getActiveEmployees);
+
+router.get("/inactive", getInactiveEmployees);
+
+router.put("/:id/restore", restoreEmployee);
 
 router.get("/:id", getEmployeeById);
 
