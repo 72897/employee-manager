@@ -40,27 +40,53 @@ Small companies keep their staff list in a spreadsheet. Copies go around by emai
 - MongoDB
 - Vitest, and the Node.js test runner with a temporary MongoDB
 
-## Run it locally
+## How to run it
 
-You need Node.js 22 or newer and MongoDB.
+1. Install [Node.js](https://nodejs.org) 22 or newer.
 
-```bash
-git clone https://github.com/72897/employee-manager.git
-cd employee-manager/backend
-npm install
-cp .env.example .env
-npm start
-```
+2. Install the free [MongoDB Community Server](https://www.mongodb.com/try/download/community). On Windows it then runs in the background by itself.
 
-In a second terminal:
+3. On this page, click the green **Code** button, then **Download ZIP**. Extract the ZIP file.
 
-```bash
-cd employee-manager/frontend
-npm install
-npm start
-```
+4. Open the extracted folder. On Windows, click the address bar, type `cmd` and press Enter. A black window opens in this folder.
 
-Open http://localhost:3000. The first visitor creates the admin account, so do this before others can reach the page.
+5. Build the pages.
+
+   ```bash
+   cd frontend
+   npm install
+   npm run build
+   ```
+
+6. Install the server and create its settings file.
+
+   Windows:
+
+   ```bat
+   cd ..\backend
+   npm install
+   copy .env.example .env
+   ```
+
+   Linux and Mac:
+
+   ```bash
+   cd ../backend
+   npm install
+   cp .env.example .env
+   ```
+
+7. Start the app.
+
+   ```bash
+   npm start
+   ```
+
+8. Open http://localhost:5000 and create the admin account. The first visitor creates it, so do this before others can reach the page.
+
+To stop the app, press Ctrl + C in the black window. Next time, only run `npm start` in the folder `backend`.
+
+To change the pages, run `npm start` in the folder `frontend` as well and open http://localhost:3000.
 
 Tests: `npm test` in both folders. The first run in the back end downloads a small MongoDB for the tests.
 
