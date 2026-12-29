@@ -1,39 +1,47 @@
-import { FaUsers, FaChartBar } from "react-icons/fa";
+import { FaCalendarAlt, FaChartBar, FaHistory, FaKey, FaLock, FaSignOutAlt, FaUser, FaUsers } from "react-icons/fa";
 import { motion } from "framer-motion";
 
-const items = [
-  { id: "employees", label: "Employees", icon: <FaUsers /> },
-  { id: "analytics", label: "Analytics", icon: <FaChartBar /> },
-];
+export const LABELS = {
+  employees: ["Employees", FaUsers],
+  analytics: ["Analytics", FaChartBar],
+  leave: ["Leave", FaCalendarAlt],
+  logins: ["Logins", FaKey],
+  log: ["Change log", FaHistory],
+  profile: ["My profile", FaUser],
+  directory: ["Colleagues", FaUsers],
+  password: ["Password", FaLock],
+};
 
-export default function Sidebar({ view, onChange }) {
-
+export default function Sidebar({ user, views, view, onChange, onSignOut }) {
   return (
-    <motion.div
+    <motion.nav
       initial={{ x: -100 }}
       animate={{ x: 0 }}
-      className="md:h-screen md:w-60 bg-slate-950 p-5 md:fixed left-0 top-0"
+      className="md:h-screen md:w-60 bg-slate-950 p-5 md:fixed left-0 top-0 md:overflow-y-auto"
     >
+      <h2 className="text-white text-2xl font-bold">{user.role === "ADMIN" ? "Admin Panel" : "Staff"}</h2>
+      <p className="text-gray-400 mb-3 md:mb-8 break-words">{user.name}</p>
 
-      <h2 className="text-white text-2xl font-bold mb-3 md:mb-10">
-        Admin Panel
-      </h2>
-
-      <div className="flex gap-2 md:block md:space-y-4">
-
-        {items.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => onChange(item.id)}
-            className={`sidebar-item w-full ${view === item.id ? "bg-slate-800" : ""}`}
-          >
-            {item.icon}
-            <span>{item.label}</span>
-          </button>
-        ))}
-
+      <div className="flex flex-wrap gap-2 md:block md:space-y-2">
+        {views.map((id) => {
+          const [label, Icon] = LABELS[id];
+          return (
+            <button
+              key={id}
+              onClick={() => onChange(id)}
+              aria-current={view === id ? "page" : undefined}
+              className={`sidebar-item md:w-full ${view === id ? "bg-slate-800" : ""}`}
+            >
+              <Icon />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+        <button onClick={onSignOut} className="sidebar-item md:w-full">
+          <FaSignOutAlt />
+          <span>Sign out</span>
+        </button>
       </div>
-
-    </motion.div>
+    </motion.nav>
   );
 }

@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 
+const { requireAdmin } = require("../middleware/auth");
+
 const {
   addEmployee,
   getEmployeeById,
@@ -11,9 +13,12 @@ const {
   deleteEmployee
 } = require("../controllers/employeeController");
 
-router.post("/", addEmployee);
-
 router.get("/active", getActiveEmployees);
+
+// Everything below shows or changes private data
+router.use(requireAdmin);
+
+router.post("/", addEmployee);
 
 router.get("/inactive", getInactiveEmployees);
 
