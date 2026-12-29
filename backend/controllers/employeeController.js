@@ -6,7 +6,13 @@ exports.addEmployee = async (req, res) => {
     const employee = await Employee.create(req.body);
     res.status(201).json(employee);
   } catch (error) {
-    res.status(400).json({ error: "Email must be unique" });
+    if (error.code === 11000) {
+      return res.status(400).json({ error: "Email already exists" });
+    }
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ error: error.message });
+    }
+    throw error;
   }
 };
 
@@ -29,13 +35,27 @@ exports.getActiveEmployees = async (req, res) => {
 
 
 exports.updateEmployee = async (req, res) => {
-  const updated = await Employee.findByIdAndUpdate(
-    req.params.id,
-    req.body,
-    { new: true }
-  );
+  try {
+    const updated = await Employee.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true }
+    );
 
-  res.json(updated);
+    if (!updated) {
+      return res.status(404).json({ message: "Employee not found" });
+    }
+
+    res.json(updated);
+  } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ error: error.message });
+    }
+    if (error.code === 11000) {
+      return res.status(400).json({ error: "Email already exists" });
+    }
+    throw error;
+  }
 };
 
 
@@ -45,6 +65,10 @@ exports.deleteEmployee = async (req, res) => {
     { status: "INACTIVE" },
     { new: true }
   );
+
+  if (!employee) {
+    return res.status(404).json({ message: "Employee not found" });
+  }
 
   res.json({ message: "Employee marked as INACTIVE" });
 };

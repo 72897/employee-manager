@@ -14,6 +14,16 @@ app.use(express.json());
 
 app.use("/api/employees", require("./routes/employeeRoutes"));
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+app.use((err, req, res, next) => {
+  if (err.name === "CastError") {
+    return res.status(400).json({ message: "Invalid employee id" });
+  }
+  console.error(err);
+  res.status(500).json({ message: "Internal server error" });
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

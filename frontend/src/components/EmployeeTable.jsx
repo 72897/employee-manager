@@ -10,8 +10,12 @@ export default function EmployeeTable() {
   const [editData, setEditData] = useState(null);
 
   const fetchEmployees = async () => {
-    const res = await API.get("/active");
-    setEmployees(res.data);
+    try {
+      const res = await API.get("/active");
+      setEmployees(res.data);
+    } catch {
+      toast.error("Could not load employees");
+    }
   };
 
   useEffect(() => {
@@ -19,9 +23,13 @@ export default function EmployeeTable() {
   }, []);
 
   const deleteEmployee = async (id) => {
-    await API.delete(`/${id}`);
-    toast.success("Employee Removed");
-    fetchEmployees();
+    try {
+      await API.delete(`/${id}`);
+      toast.success("Employee Removed");
+      fetchEmployees();
+    } catch {
+      toast.error("Could not remove employee");
+    }
   };
 
   return (

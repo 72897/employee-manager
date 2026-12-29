@@ -24,8 +24,8 @@ export default function AddEmployeeModal({ close, refresh }) {
       toast.success("Employee Added");
       refresh();
       close();
-    } catch {
-      toast.error("Email already exists");
+    } catch (error) {
+      toast.error(error.response?.data?.error || "Could not add employee");
     }
   };
 
@@ -47,10 +47,10 @@ export default function AddEmployeeModal({ close, refresh }) {
           Add Employee
         </h2>
 
-        <input className="input" name="name" placeholder="Name" onChange={handleChange}/>
-        <input className="input" name="email" placeholder="Email" onChange={handleChange}/>
-        <input className="input" name="department" placeholder="Department" onChange={handleChange}/>
-        <input className="input" name="salary" placeholder="Salary" onChange={handleChange}/>
+        <input className="input" name="name" placeholder="Name" required onChange={handleChange}/>
+        <input className="input" name="email" type="email" placeholder="Email" required onChange={handleChange}/>
+        <input className="input" name="department" placeholder="Department" required onChange={handleChange}/>
+        <input className="input" name="salary" type="number" min="0" placeholder="Salary" required onChange={handleChange}/>
 
         <div className="flex gap-2">
           <button className="btn-primary">Save</button>
