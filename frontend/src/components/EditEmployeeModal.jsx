@@ -23,8 +23,8 @@ export default function EditEmployeeModal({ close, employee, refresh }) {
       toast.success("Employee Updated");
       refresh();
       close();
-    } catch {
-      toast.error("Update Failed");
+    } catch (error) {
+      toast.error(error.response?.data?.error || "Update Failed");
     }
   };
 
@@ -48,6 +48,7 @@ export default function EditEmployeeModal({ close, employee, refresh }) {
 
         <input
           name="name"
+          required
           value={form.name}
           onChange={handleChange}
           className="input"
@@ -55,6 +56,7 @@ export default function EditEmployeeModal({ close, employee, refresh }) {
 
         <input
           name="department"
+          required
           value={form.department}
           onChange={handleChange}
           className="input"
@@ -62,6 +64,9 @@ export default function EditEmployeeModal({ close, employee, refresh }) {
 
         <input
           name="salary"
+          type="number"
+          min="0"
+          required
           value={form.salary}
           onChange={handleChange}
           className="input"

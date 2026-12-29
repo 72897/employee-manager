@@ -1,7 +1,12 @@
 import { FaUsers, FaChartBar } from "react-icons/fa";
 import { motion } from "framer-motion";
 
-export default function Sidebar() {
+const items = [
+  { id: "employees", label: "Employees", icon: <FaUsers /> },
+  { id: "analytics", label: "Analytics", icon: <FaChartBar /> },
+];
+
+export default function Sidebar({ view, onChange }) {
 
   return (
     <motion.div
@@ -16,15 +21,16 @@ export default function Sidebar() {
 
       <div className="space-y-4">
 
-        <div className="sidebar-item">
-          <FaUsers />
-          <span>Employees</span>
-        </div>
-
-        <div className="sidebar-item">
-          <FaChartBar />
-          <span>Analytics</span>
-        </div>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            onClick={() => onChange(item.id)}
+            className={`sidebar-item w-full ${view === item.id ? "bg-slate-800" : ""}`}
+          >
+            {item.icon}
+            <span>{item.label}</span>
+          </button>
+        ))}
 
       </div>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Analytics from "./components/Analytics";
 import Sidebar from "./components/Sidebar";
 import EmployeeTable from "./components/EmployeeTable";
 import AddEmployeeModal from "./components/AddEmployeeModal";
@@ -7,19 +8,22 @@ import { Toaster } from "react-hot-toast";
 function App() {
 
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState("employees");
+  // Changing this value makes the views load the latest employees
+  const [version, setVersion] = useState(0);
 
   return (
     <div className="flex">
 
-      <Sidebar />
+      <Sidebar view={view} onChange={setView} />
       <Toaster />
 
       <div className="ml-60 p-8 w-full">
 
         <div className="flex justify-between mb-6">
 
-          <h1 className="text-white text-3xl font-bold">
-            Employee Dashboard
+          <h1 className="text-slate-900 text-3xl font-bold">
+            {view === "analytics" ? "Analytics" : "Employee Dashboard"}
           </h1>
 
           <button
@@ -31,14 +35,18 @@ function App() {
 
         </div>
 
-        <EmployeeTable />
+        {view === "analytics" ? (
+          <Analytics key={version} />
+        ) : (
+          <EmployeeTable key={version} />
+        )}
 
       </div>
 
       {open &&
         <AddEmployeeModal
           close={() => setOpen(false)}
-          refresh={() => window.location.reload()}
+          refresh={() => setVersion((v) => v + 1)}
         />
       }
 

@@ -8,6 +8,8 @@ export default function EmployeeTable() {
 
   const [employees, setEmployees] = useState([]);
   const [editData, setEditData] = useState(null);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const fetchEmployees = async () => {
     try {
@@ -16,13 +18,15 @@ export default function EmployeeTable() {
     } catch {
       toast.error("Could not load employees");
     }
+    setLoading(false);
   };
 
   useEffect(() => {
     fetchEmployees();
   }, []);
 
-  const deleteEmployee = async (id) => {
+  const deleteEmployee = async ({ _id: id, name }) => {
+    if (!window.confirm(`Remove ${name} from the active list?`)) return;
     try {
       await API.delete(`/${id}`);
       toast.success("Employee Removed");
@@ -32,11 +36,25 @@ export default function EmployeeTable() {
     }
   };
 
+  const term = search.trim().toLowerCase();
+  const visible = employees.filter((emp) =>
+    [emp.name, emp.email, emp.department].some((v) => String(v).toLowerCase().includes(term))
+  );
+
   return (
 
     <div className="bg-slate-900 p-6 rounded-xl">
 
-      <table className="w-full text-white">
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search by name, email or department"
+        aria-label="Search employees"
+        className="input mb-4"
+      />
+
+      <table className="w-full text-white text-left">
         <thead>
           <tr className="border-b border-gray-700">
             <th>Name</th>
@@ -49,7 +67,15 @@ export default function EmployeeTable() {
 
         <tbody>
 
-          {employees.map(emp => (
+          {visible.length === 0 && (
+            <tr>
+              <td colSpan="5" className="py-6 text-center text-gray-400">
+                {loading ? "Loading..." : employees.length === 0 ? "No employees yet." : "No employees match your search."}
+              </td>
+            </tr>
+          )}
+
+          {visible.map(emp => (
 
             <tr key={emp._id} className="border-b border-gray-800">
 
@@ -67,13 +93,15 @@ export default function EmployeeTable() {
 
                 <button
                   onClick={() => setEditData(emp)}
+                  aria-label={`Edit ${emp.name}`}
                   className="text-blue-400 hover:text-blue-600"
                 >
                   <FaEdit />
                 </button>
 
                 <button
-                  onClick={() => deleteEmployee(emp._id)}
+                  onClick={() => deleteEmployee(emp)}
+                  aria-label={`Remove ${emp.name}`}
                   className="text-red-400 hover:text-red-600"
                 >
                   <FaTrash />
